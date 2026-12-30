@@ -18,13 +18,16 @@ if (-not (Test-Path -LiteralPath $simExe)) { $simExe = Join-Path $buildDir 'tool
 & $simExe $frameDir
 if ($LASTEXITCODE) { throw 'Simulation failed' }
 
-# Main GIF: the device mock-up at 20 FPS, 75 % size.
+# A shared palette keeps the brickwork steady as the fire changes shape.
 $frames = 0..159 | ForEach-Object { Join-Path $frameDir ("frame-{0:D3}.ppm" -f $_) }
-magick -limit thread 3 -delay 5 -loop 0 @frames -resize 75% -colors 96 -fuzz 2% -layers OptimizeTransparency (Join-Path $imageDir 'demo.gif')
+$palette = Join-Path $frameDir 'palette.png'
+magick $frames[0] $frames[90] -append +dither -colors 96 -unique-colors $palette
+if ($LASTEXITCODE) { throw 'Palette generation failed' }
+magick -limit thread 3 -delay 5 -loop 0 @frames +dither -remap $palette -fuzz 6% -layers OptimizeTransparency (Join-Path $imageDir 'demo.gif')
 if ($LASTEXITCODE) { throw 'GIF encoding failed' }
 
 # Crop the 2x display from the simulated enclosure.
-magick -limit thread 3 -delay 5 -loop 0 @frames -crop 480x270+48+48 +repage -colors 128 -layers OptimizeTransparency (Join-Path $imageDir 'fireplace.gif')
+magick -limit thread 3 -delay 5 -loop 0 @frames -crop 480x270+48+48 +repage +dither -remap $palette -fuzz 6% -layers OptimizeTransparency (Join-Path $imageDir 'fireplace.gif')
 if ($LASTEXITCODE) { throw 'Fireplace GIF encoding failed' }
 
 foreach ($still in @('scene', 'action', 'themes', 'device')) {

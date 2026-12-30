@@ -91,14 +91,21 @@ int main(int argc, char** argv) {
         std::vector<uint16_t> screen(ScreenW*ScreenH);
         for (int t=0;t<8000;t+=FrameMs) {
 
+            // A gentle tilt to each side, then one tap to stir the coals.
+            if (t>=1200 && t<=3600) {
+                float a = (t-1200)*(6.283185307f/2400);
+                scene.tilt(.72f*std::sin(a),0);
+            } else {
+                scene.tilt(0,0);
+            }
             if (t==3900) scene.action();
             scene.update(t?FrameMs:0);
             scene.composeRows(0,ScreenH,screen.data());
             auto device=deviceFrame(screen);
             device.save(out/frameName(t/FrameMs));
-            if (t==1650) bare(screen,3).save(out/"scene.ppm");
-            if (t==4350) bare(screen,3).save(out/"action.ppm");
-            if (t==2750) {
+            if (t==3800) bare(screen,3).save(out/"scene.ppm");
+            if (t==4500) bare(screen,3).save(out/"action.ppm");
+            if (t==900) {
                 Image themes(ScreenW*3,ScreenH);
                 for (int k=0;k<3;k++) {
                     scene.update(0);

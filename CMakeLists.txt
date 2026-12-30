@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 project(Fireplace VERSION 1.0.0 LANGUAGES CXX)
-add_library(scene Fireplace/Scene.cpp)
+add_library(scene Fireplace/Scene.cpp Fireplace/Hearth.cpp)
 target_include_directories(scene PUBLIC Fireplace)
 target_compile_features(scene PUBLIC cxx_std_11)
 if(MSVC)

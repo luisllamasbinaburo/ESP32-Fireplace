@@ -4,6 +4,36 @@
 #include <cstdio>
 #define CHECK(x) do { if (!(x)) { std::fprintf(stderr,"Failed at %d: %s\n",__LINE__,#x); return 1; } } while(0)
 int main() {
+    // At the same instant, lean must move the bright fire above the logs.
+    demo::Scene fire;
+    CHECK(fire.begin(240,135));
+    CHECK(fire.memoryBytes() < 84*1024);
+    std::vector<uint16_t> image(240*135), resting(240*135);
+    auto flameCenter = [&](float lean) {
+        fire.tilt(lean,0);
+        fire.update(0);
+        fire.composeRows(0,135,image.data());
+        int sum=0, count=0;
+        for (int y=18; y<70; ++y) {
+            for (int x=30; x<210; ++x) {
+                if (((image[y*240+x]>>5)&63)>34) { sum+=x; ++count; }
+            }
+        }
+        return count ? sum/count : -1;
+    };
+    int left = flameCenter(-1);
+    int right = flameCenter(1);
+    CHECK(left>=0 && right>left+20);
+    fire.tilt(0,0);
+    fire.update(1600);
+    fire.composeRows(0,135,resting.data());
+    fire.update(6400);
+    fire.action();
+    fire.update(1599);
+    fire.update(1);
+    fire.composeRows(0,135,image.data());
+    CHECK(image==resting);
+
     for (int w : {240,320}) {
         int h=w*135/240;
         demo::Scene p,q;

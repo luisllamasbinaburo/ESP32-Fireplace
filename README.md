@@ -1,8 +1,8 @@
 # ESP32-Fireplace
 
-A pocket fireplace for the M5StickC Plus. Sparks drift up through a brick arch as the flames light up two crossed logs.
+A pocket fireplace for the M5StickC Plus. Flames curl between charred logs, sparks rise under the arch and the firelight catches the edges of the iron grate.
 
-<p align="center"><img src="docs/images/demo.gif" width="432" alt="Fireplace running in a simulated M5StickC Plus"></p>
+<p align="center"><img src="docs/images/demo.gif" width="576" alt="Fireplace running in a simulated M5StickC Plus"></p>
 
 [Watch the eight-second loop without the bezel](docs/images/fireplace.gif)
 
@@ -25,15 +25,17 @@ A pocket fireplace for the M5StickC Plus. Sparks drift up through a brick arch a
 
 ## How it works
 
-The ESP32 draws every pixel at runtime. Thirteen tongues of fire sway at different heights. Two travelling waves bend each tongue as it narrows towards the tip. On each scanline the hottest tongue wins, so overlapping flames merge into a single bright core.
+At startup the ESP32 draws the brickwork, wood grain, coals and ironwork once. Each pixel stores seven bits of light intensity and one bit indicating whether it sits in front of the fire. The logs hide the main flames while a smaller layer of fire curls up between them.
 
-A fixed pattern gives the wood its grain and the bricks their rough surface. The light varies over that pattern. Each spark follows its own rising path and cools as it climbs. Tap A to raise the flames and release extra sparks. The preview triggers this at 3.9 seconds.
+The fire comes from a 128 × 128 tile of noise at four scales. A slow current bends a faster rising layer, stretching bright patches into tongues of flame. Heat falls with height. Each layer scrolls by a whole number of tiles in eight seconds, so the loop closes without a cut.
+
+The preview tilts the scene in both directions, then simulates a tap on A at 3.9 seconds. This increases the heat, slows cooling and sends a burst of sparks up the chimney. The same colour ramp lights the stones, the grate and the glowing cracks in the wood.
 
 | Quiet fire | After tapping A |
 |---|---|
 | ![Resting fire](docs/images/scene.png) | ![Stoked fire](docs/images/action.png) |
 
-The scene advances in 25 ms steps. A 240 × 135 RGB565 frame takes 64,800 bytes. Two eight-row DMA buffers add 7,680 bytes and let the display transfer one strip while the CPU prepares the next.
+The animation advances in 25 ms steps. Two 240 × 135 byte arrays hold the hearth and the current frame. The noise tile takes 16,641 bytes including its wraparound border. The renderer maps intensity to RGB565 as it fills two eight-row DMA buffers (7,680 bytes total), so the display can transfer one strip while the CPU prepares the next.
 
 ## Hardware
 
@@ -58,7 +60,7 @@ arduino-cli compile -b esp32:esp32:m5stack_stickc_plus Fireplace
 
 ## Configuration
 
-[Config.h](Fireplace/Config.h) sets the backlight, landscape rotation, tilt sensitivity, frame interval and DMA strip height. Enable PrintFps to monitor performance at 115200 baud. [Scene.cpp](Fireplace/Scene.cpp) contains the drawing routines and the six heat levels of each palette.
+[Config.h](Fireplace/Config.h) sets the backlight, landscape rotation, tilt sensitivity, frame interval and DMA strip height. Enable PrintFps to monitor performance at 115200 baud. [Scene.cpp](Fireplace/Scene.cpp) contains the animation and colour ramps. [Hearth.cpp](Fireplace/Hearth.cpp) draws the fireplace at startup.
 
 ## Simulator
 

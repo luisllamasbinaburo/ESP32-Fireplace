@@ -17,6 +17,6 @@ For the full export, run the following command from the root with ImageMagick 7 
 ~~~
 
 - The exporter advances the firmware renderer by 50 ms per frame.
-- At 3.9 seconds it simulates a tap on button A.
+- It tilts the fire from side to side between 1.2 and 3.6 seconds and simulates a tap on A at 3.9 seconds.
 - It converts RGB565 to RGB888 and adds a simulated enclosure.
 - ImageMagick encodes demo.gif and fireplace.gif and converts the four stills to PNG in docs/images.

@@ -1,6 +1,4 @@
 // Copyright 2026 Luis Llamas. SPDX-License-Identifier: Apache-2.0
-//
-// Adapted from ESP32-DrStrangePortal for Fireplace.
 #include <M5Unified.h>
 #include <esp_heap_caps.h>
 #include "Config.h"
@@ -85,8 +83,13 @@ void loop() {
     if (M5.BtnA.wasHold()) scene.togglePause();
     if (M5.Imu.isEnabled()) {
         float x=0,y=0,z=0;
-        M5.Imu.getAccel(&x,&y,&z);
-        scene.tilt(y,x);
+        if (M5.Imu.getAccel(&x,&y,&z)) {
+            // Suppress sensor jitter without slowing down the fire.
+            static float lean = 0, pitch = 0;
+            lean += (y-lean)*.28f;
+            pitch += (x-pitch)*.28f;
+            scene.tilt(lean,pitch);
+        }
     }
 
     const uint32_t workStart = micros();
